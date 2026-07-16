@@ -21,7 +21,7 @@ public class auth {
 
     public Config onInitializeServer() {
         Logger.info("loading config");
-        File ConfFile = new File("config", "combo_auth.json");
+        File ConfFile = new File("agents/combo_auth", "config.json");
 
         try {
             config = (configGson)this.gson.fromJson(new FileReader(ConfFile), configGson.class);

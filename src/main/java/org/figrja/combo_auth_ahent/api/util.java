@@ -1,12 +1,11 @@
 package org.figrja.combo_auth_ahent.api;
 
-import java.util.HashMap;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class util {
+  private static final ConcurrentHashMap<String, base> PlayerBase = new ConcurrentHashMap<>();
 
-    private static final HashMap<String,base> PlayerBase = new HashMap<>();
-
-    static public HashMap<String, base> getPlayerBase() {
-        return PlayerBase;
-    }
+  public static ConcurrentHashMap<String, base> getPlayerBase() {
+    return PlayerBase;
+  }
 }

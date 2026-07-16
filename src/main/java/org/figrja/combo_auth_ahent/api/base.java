@@ -1,18 +1,13 @@
 package org.figrja.combo_auth_ahent.api;
 
-import java.util.ArrayList;
-
 public class base {
+  private volatile String last;
 
-    private String last;
+  public String getLast() {
+    return last;
+  }
 
-    public String getLast() {
-        return last;
-    }
-
-
-    public void setLast(String last) {
-        this.last = last;
-    }
-
+  public void setLast(String last) {
+    this.last = last;
+  }
 }

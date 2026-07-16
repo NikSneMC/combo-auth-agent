@@ -1,56 +1,62 @@
 package org.figrja.combo_auth_ahent;
 
 import org.objectweb.asm.ClassVisitor;
-import org.objectweb.asm.Handle;
 import org.objectweb.asm.Label;
 import org.objectweb.asm.MethodVisitor;
 
-import static org.objectweb.asm.Opcodes.ASM9;
-
 public class PreCV extends ClassVisitor {
-    public PreCV(int api, ClassVisitor classVisitor) {
-        super(api, classVisitor);
+  private int velocityURLIndex = -1;
+  private int velocitySecretIndex = -1;
+  private int velocityServerIdHashIndex = -1;
+  private int bungeeCordURLIndex = -1;
+
+  public PreCV(int api) {
+    super(api, null);
+  }
+
+  public int getVelocityURLIndex() {
+    return velocityURLIndex;
+  }
+
+  public int getVelocitySecretIndex() {
+    return velocitySecretIndex;
+  }
+
+  public int getVelocityServerIdHashIndex() {
+    return velocityServerIdHashIndex;
+  }
+
+  public int getBungeeCordURLIndex() {
+    return bungeeCordURLIndex;
+  }
+
+  @Override
+  public MethodVisitor visitMethod(int access, String name, String desc, String signature, String[] exceptions) {
+    if (name.equals("handle") && desc.equals("(Lcom/velocitypowered/proxy/protocol/packet/EncryptionResponsePacket;)Z")
+        ||
+        name.equals("handle") && desc.equals("(Lnet/md_5/bungee/protocol/packet/EncryptionResponse;)V")) {
+      return new IndexFinder(api);
     }
-    static int VelocityURLIndex;static int VelocitySecretIndex;
+    return null;
+  }
 
-    static int BungeeCordURLIndex;
-
-    public MethodVisitor visitMethod(int access, String name , String desc , String signature, String[] exceptions){
-        if (name.equals("handle")&&desc.equals("(Lcom/velocitypowered/proxy/protocol/packet/EncryptionResponsePacket;)Z")) {
-            MethodVisitor method = cv.visitMethod(access, name, desc, signature, exceptions);
-            return new PreCV.velocityFindURL(method,api);
-        }else if (name.equals("handle")&&desc.equals("(Lnet/md_5/bungee/protocol/packet/EncryptionResponse;)V")) {
-            MethodVisitor method = cv.visitMethod(access, name, desc, signature, exceptions);
-            return new PreCV.velocityFindURL(method,api);
-
-        }
-        return null;
+  private class IndexFinder extends MethodVisitor {
+    public IndexFinder(int api) {
+      super(api, null);
     }
 
-    private static class velocityFindURL extends MethodVisitor{
-        public velocityFindURL( MethodVisitor methodVisitor,int api) {
-            super(api, methodVisitor);
-
-        }
-
-        public void visitLocalVariable(
-                final String name,
-                final String descriptor,
-                final String signature,
-                final Label start,
-                final Label end,
-                final int index) {
-            if (name.equals("url")){
-                VelocityURLIndex = index;
-            } else if (name.equals("decryptedSharedSecret")) {
-
-                VelocitySecretIndex = index;
-            } else if (name.equals("authURL")) {
-                BungeeCordURLIndex = index;
-            }
-            mv.visitLocalVariable(name, descriptor, signature, start, end, index);
-        }
-
-
+    @Override
+    public void visitLocalVariable(String name, String descriptor, String signature, Label start, Label end,
+        int index) {
+      if ("url".equals(name)) {
+        velocityURLIndex = index;
+      } else if ("decryptedSharedSecret".equals(name)) {
+        velocitySecretIndex = index;
+      } else if ("serverId".equals(name)) {
+        velocityServerIdHashIndex = index;
+      } else if ("authURL".equals(name)) {
+        bungeeCordURLIndex = index;
+      }
     }
+  }
 }
